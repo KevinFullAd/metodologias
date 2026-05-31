@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interfaces de Casos de Uso — Tienda Online de Periféricos</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  :root {
+    --brand: #1a3a5c;
+    --brand-light: #e8f0fa;
+    --brand-mid: #2d6ab4;
+    --accent: #f04e23;
+    --surface: #f7f8fa;
+    --border: #e2e6ea;
+    --text-muted: #6c7a8d;
+    --success-bg: #e8f5e9;
+    --success-fg: #2e7d32;
+    --warn-bg: #fff8e1;
+    --warn-fg: #f57f17;
+    --danger-bg: #fdecea;
+    --danger-fg: #c62828;
+    --info-bg: #e3f2fd;
+    --info-fg: #1565c0;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--surface);
+    color: #1a1e26;
+    margin: 0;
+  }
+
+  /* ── TOP HEADER ── */
+  .site-header {
+    background: var(--brand);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  }
+  .site-header .logo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .site-header .logo span { color: #f04e23; }
+  .site-header .divider { width: 1px; height: 24px; background: rgba(255,255,255,.2); }
+  .site-header .cu-label-header { font-size: .78rem; color: rgba(255,255,255,.65); }
+  .site-header .cu-name-header { font-size: .9rem; font-weight: 600; color: #fff; }
+  .header-spacer { flex: 1; }
+  .cu-nav-pills { display: flex; gap: .4rem; }
+  .cu-nav-pills a {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: rgba(255,255,255,.7);
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,.2);
+    transition: background .15s, color .15s;
+  }
+  .cu-nav-pills a:hover { background: rgba(255,255,255,.15); color: #fff; }
+  .cu-nav-pills a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ── SECTION WRAPPER ── */
+  .cu-section { display: none; }
+  .cu-section.active { display: block; }
+
+  /* ── HERO BANNER ── */
+  .cu-hero {
+    background: linear-gradient(120deg, var(--brand) 60%, var(--brand-mid) 100%);
+    color: #fff;
+    padding: 2rem 2.5rem 1.6rem;
+  }
+  .cu-hero .badge-cu {
+    background: var(--accent);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .06em;
+    display: inline-block;
+    margin-bottom: .6rem;
+  }
+  .cu-hero h1 { font-size: 1.55rem; font-weight: 700; margin: 0 0 .3rem; }
+  .cu-hero p { font-size: .9rem; color: rgba(255,255,255,.78); margin: 0; max-width: 620px; }
+
+  /* ── STEPS BAR ── */
+  .steps-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: .75rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .step-item .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 600;
+    background: #fff;
+  }
+  .step-item.done .step-num { background: var(--success-bg); border-color: #81c784; color: var(--success-fg); }
+  .step-item.active { color: var(--brand); font-weight: 600; }
+  .step-item.active .step-num { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .step-sep { width: 32px; height: 1px; background: var(--border); margin: 0 4px; flex-shrink: 0; }
+
+  /* ── MAIN LAYOUT ── */
+  .cu-body { padding: 1.8rem 2.5rem 3rem; max-width: 1200px; margin: 0 auto; }
+
+  /* ── CARD ── */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .card-header-custom {
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--brand);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    background: var(--brand-light);
+    border-radius: 10px 10px 0 0;
+  }
+
+  /* ── PRODUCT ROW ── */
+  .product-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-row:last-child { border-bottom: none; }
+  .product-thumb {
+    width: 44px; height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+  }
+  .product-name { font-size: .85rem; font-weight: 600; }
+  .product-sku { font-size: .72rem; color: var(--text-muted); }
+  .spacer { flex: 1; }
+  .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+  .qty-btn {
+    width: 26px; height: 26px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: .9rem; color: var(--brand);
+  }
+  .qty-val { font-size: .85rem; min-width: 18px; text-align: center; font-weight: 600; }
+  .price { font-size: .88rem; font-weight: 700; min-width: 72px; text-align: right; color: var(--brand); }
+
+  /* ── SUMMARY BOX ── */
+  .summary-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+  .summary-line { display: flex; justify-content: space-between; font-size: .82rem; padding: 3px 0; color: var(--text-muted); }
+  .summary-total { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 700; padding-top: 10px; margin-top: 8px; border-top: 1.5px solid var(--border); color: var(--brand); }
+
+  /* ── BADGE ── */
+  .badge-status {
+    font-size: .7rem; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .bs-success { background: var(--success-bg); color: var(--success-fg); }
+  .bs-warn    { background: var(--warn-bg);    color: var(--warn-fg); }
+  .bs-danger  { background: var(--danger-bg);  color: var(--danger-fg); }
+  .bs-info    { background: var(--info-bg);    color: var(--info-fg); }
+  .bs-gray    { background: #f0f0f0;           color: #555; }
+
+  /* ── FORM ── */
+  .f-label { font-size: .75rem; color: var(--text-muted); margin-bottom: 3px; font-weight: 500; }
+  .f-input {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: .82rem;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    color: #1a1e26;
+    outline: none;
+    transition: border .15s;
+  }
+  .f-input:focus { border-color: var(--brand-mid); }
+  select.f-input { cursor: pointer; }
+  textarea.f-input { resize: vertical; }
+
+  /* ── BUTTONS ── */
+  .btn-primary-cu {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    transition: background .15s;
+  }
+  .btn-primary-cu:hover { background: var(--brand-mid); }
+  .btn-primary-cu.accent { background: var(--accent); }
+  .btn-primary-cu.accent:hover { background: #c93d1a; }
+  .btn-outline-cu {
+    background: #fff;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: .82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    transition: border-color .15s, color .15s;
+  }
+  .btn-outline-cu:hover { border-color: var(--brand-mid); color: var(--brand); }
+  .btn-full { width: 100%; }
+
+  /* ── PAY METHODS ── */
+  .pay-methods { display: flex; gap: 8px; margin-bottom: 14px; }
+  .pay-method {
+    flex: 1; padding: 10px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px; text-align: center;
+    font-size: .78rem; cursor: pointer;
+    color: var(--text-muted);
+    transition: border-color .15s, color .15s;
+  }
+  .pay-method i { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+  .pay-method.selected { border-color: var(--brand-mid); color: var(--brand); background: var(--brand-light); font-weight: 600; }
+
+  /* ── DATA TABLE ── */
+  .data-tbl { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .data-tbl th {
+    text-align: left; padding: 8px 10px;
+    font-size: .74rem; color: var(--text-muted);
+    border-bottom: 1.5px solid var(--border);
+    font-weight: 600; background: var(--surface);
+    white-space: nowrap;
+  }
+  .data-tbl td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .data-tbl tr:last-child td { border-bottom: none; }
+  .data-tbl tr.selected-row { background: var(--info-bg); }
+
+  /* ── TRACKING ── */
+  .track-item { display: flex; gap: 12px; padding: 6px 0; }
+  .track-spine { display: flex; flex-direction: column; align-items: center; }
+  .track-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+  .track-line-v { width: 2px; background: var(--border); flex: 1; min-height: 14px; margin-top: 2px; }
+  .track-content .track-title { font-size: .82rem; font-weight: 600; }
+  .track-content .track-date { font-size: .74rem; color: var(--text-muted); }
+
+  /* ── IMAGE UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 9px;
+    padding: 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: .8rem;
+    cursor: pointer;
+    background: var(--surface);
+  }
+  .upload-zone i { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+
+  /* ── INVOICE PREVIEW ── */
+  .invoice-preview {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    font-size: .82rem;
+  }
+  .invoice-header-block {
+    display: flex; justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--brand);
+    padding-bottom: 10px; margin-bottom: 10px;
+  }
+  .invoice-title { font-size: 1.1rem; font-weight: 700; color: var(--brand); }
+  .invoice-num { font-size: .78rem; color: var(--text-muted); }
+  .invoice-tbl { width: 100%; border-collapse: collapse; font-size: .78rem; margin: 8px 0; }
+  .invoice-tbl th { background: var(--brand-light); color: var(--brand); padding: 5px 8px; text-align: left; font-size: .74rem; }
+  .invoice-tbl td { padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  .invoice-totals { text-align: right; font-size: .8rem; }
+  .invoice-totals .final { font-size: 1rem; font-weight: 700; color: var(--brand); }
+
+  /* ── ALERT ── */
+  .alert-info-cu {
+    background: var(--info-bg);
+    color: var(--info-fg);
+    border: 1px solid #90caf9;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: .8rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-lbl {
+    font-size: .74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 8px;
+  }
+
+  /* ── FOOTER ── */
+  .page-footer {
+    background: var(--brand);
+    color: rgba(255,255,255,.5);
+    font-size: .75rem;
+    padding: .9rem 2.5rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .cu-body { padding: 1rem 1rem 2rem; }
+    .cu-hero { padding: 1.2rem 1rem 1rem; }
+    .steps-bar { padding: .6rem 1rem; }
+    .cu-nav-pills a { padding: 3px 7px; font-size: .7rem; }
+    .site-header { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <a href="?id=1" class="logo"><i class="bi bi-display"></i>Periférico<span>Shop</span></a>
+  <div class="divider"></div>
+  <div>
+    <div class="cu-label-header">Interfaces de casos de uso</div>
+    <div class="cu-name-header" id="header-cu-name">—</div>
+  </div>
+  <div class="header-spacer"></div>
+  <nav class="cu-nav-pills" aria-label="Navegación de casos de uso">
+    <a href="?id=1" data-id="1">CU-01</a>
+    <a href="?id=2" data-id="2">CU-02</a>
+    <a href="?id=3" data-id="3">CU-03</a>
+    <a href="?id=4" data-id="4">CU-04</a>
+    <a href="?id=5" data-id="5">CU-05</a>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     CU-01: REALIZAR PEDIDO
+══════════════════════════════════════════════════════ -->
+<section class="cu-section" data-cu="1">
+  <div class="cu-hero">
+    <div class="badge-cu">CU-01</div>
+    <h1>Realizar pedido</h1>
+    <p>El cliente revisa los productos en su carrito, confirma cantidades y dirección de entrega, y genera el pedido formal en el sistema.</p>
+  </div>
+  <div class="steps-bar">
+    <div class="step-item active"><div class="step-num">1</div> Carrito</div>
+    <div class="step-sep"></div>
+    <div class="step-item"><div class="step-num">2</div> Dirección de envío</div>
+    <div class="step-sep"></div>
+    <div class="step-item"><div class="step-num">3</div> Pago</div>
+    <div class="step-sep"></div>
+    <div class="step-item"><div class="step-num">4</div> Confirmación</div>
+  </div>
+  <div class="cu-body">
+    <div class="row g-4">
+      <!-- Carrito -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header-custom"><i class="bi bi-cart3"></i> Carrito de compras <span class="ms-auto badge-status bs-info">3 productos</span></div>
+          <div class="p-3">
+            <div class="product-row">
+              <div class="product-thumb"><i class="bi bi-keyboard"></i></div>
+              <div><div class="product-name">Teclado mecánico TKL RGB</div><div class="product-sku">SKU: TCL-0042 · Variante: Negro / Switch Red</div></div>
+              <div class="spacer"></div>
+              <div class="qty-ctrl">
+                <div class="qty-btn">−</div><div class="qty-val">1</div><div class="qty-btn">+</div>
+              </div>
+              <div class="price">$45.990</div>
+              <button class="btn-outline-cu ms-2" style="padding:4px 8px;"><i class="bi bi-trash3"></i></button>
+            </div>
+            <div class="product-row">
+              <div class="product-thumb"><i class="bi bi-mouse2"></i></div>
+              <div><div class="product-name">Mouse gamer inalámbrico 4K</div><div class="product-sku">SKU: MOU-0117 · Variante: Blanco</div></div>
+              <div class="spacer"></div>
+              <div class="qty-ctrl">
+                <div class="qty-btn">−</div><div class="qty-val">2</div><div class="qty-btn">+</div>
+              </div>
+              <div class="price">$29.900</div>
+              <button class="btn-outline-cu ms-2" style="padding:4px 8px;"><i class="bi bi-trash3"></i></button>
+            </div>
+            <div class="product-row">
+              <div class="product-thumb"><i class="bi bi-headphones"></i></div>
+              <div><div class="product-name">Auriculares USB con micrófono</div><div class="product-sku">SKU: AUR-0083 · Variante: Negro</div></div>
+              <div class="spacer"></div>
+              <div class="qty-ctrl">
+                <div class="qty-btn">−</div><div class="qty-val">1</div><div class="qty-btn">+</div>
+              </div>
+              <div class="price">$18.500</div>
+              <button class="btn-outline-cu ms-2" style="padding:4px 8px;"><i class="bi bi-trash3"></i></button>
+            </div>
+          </div>
+        </div>
+        <!-- Dirección -->
+        <div class="card mt-3">
+          <div class="card-header-custom"><i class="bi bi-geo-alt"></i> Dirección de entrega</div>
+          <div class="p-3">
+            <div class="row g-2">
+              <div class="col-md-8">
+                <div class="f-label">Calle y número</div>
+                <input class="f-input" value="Av. Corrientes 1234, Piso 3B">
+              </div>
+              <div class="col-md-4">
+                <div class="f-label">Código postal</div>
+                <input class="f-input" value="C1043">
+              </div>
+              <div class="col-md-6">
+                <div class="f-label">Ciudad</div>
+                <input class="f-input" value="Ciudad Autónoma de Buenos Aires">
+              </div>
+              <div class="col-md-6">
+                <div class="f-label">Provincia</div>
+                <select class="f-input">
+                  <option selected>Buenos Aires</option>
+                  <option>Córdoba</option>
+                  <option>Santa Fe</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div class="f-label">Modalidad de envío</div>
+              <div class="d-flex gap-2 mt-1">
+                <label class="d-flex align-items-center gap-2 border rounded p-2 flex-fill" style="cursor:pointer;font-size:.82rem;border-color:#90caf9!important;background:var(--info-bg)">
+                  <input type="radio" name="envio" checked> <b>Estándar 3-5 días</b> · $1.500
+                </label>
+                <label class="d-flex align-items-center gap-2 border rounded p-2 flex-fill" style="cursor:pointer;font-size:.82rem;">
+                  <input type="radio" name="envio"> <b>Express 24hs</b> · $3.200
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Resumen -->
+      <div class="col-lg-4">
+        <div class="section-lbl">Resumen del pedido</div>
+        <div class="summary-box">
+          <div class="summary-line"><span>Subtotal (4 items)</span><span>$124.290</span></div>
+          <div class="summary-line"><span>Envío estándar</span><span>$1.500</span></div>
+          <div class="summary-line"><span>Descuentos</span><span style="color:var(--success-fg)">— $0</span></div>
+          <div class="summary-total"><span>Total</span><span>$125.790</span></div>
+          <button class="btn-primary-cu btn-full mt-3 accent">Confirmar pedido <i class="bi bi-arrow-right-circle"></i></button>
+          <button class="btn-outline-cu btn-full mt-2"><i class="bi bi-arrow-left"></i> Seguir comprando</button>
+        </div>
+        <div class="alert-info-cu mt-3">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+          <span>Tus datos están protegidos con cifrado TLS. El pago es procesado de forma segura.</span>
+        </div>
+        <div class="card mt-3 p-3" style="font-size:.78rem;">
+          <div class="fw-bold mb-1" style="color:var(--brand)"><i class="bi bi-tag"></i> ¿Tenés un cupón?</div>
+          <div class="d-flex gap-2">
+            <input class="f-input" placeholder="Código de descuento">
+            <button class="btn-outline-cu">Aplicar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     CU-02: PAGAR PEDIDO
+══════════════════════════════════════════════════════ -->
+<section class="cu-section" data-cu="2">
+  <div class="cu-hero">
+    <div class="badge-cu">CU-02</div>
+    <h1>Pagar pedido</h1>
+    <p>El cliente selecciona el método de pago, ingresa sus datos y el sistema procesa la autorización a través del proveedor externo.</p>
+  </div>
+  <div class="steps-bar">
+    <div class="step-item done"><div class="step-num"><i class="bi bi-check" style="font-size:.7rem"></i></div> Carrito</div>
+    <div class="step-sep"></div>
+    <div class="step-item done"><div class="step-num"><i class="bi bi-check" style="font-size:.7rem"></i></div> Dirección de envío</div>
+    <div class="step-sep"></div>
+    <div class="step-item active"><div class="step-num">3</div> Pago</div>
+    <div class="step-sep"></div>
+    <div class="step-item"><div class="step-num">4</div> Confirmación</div>
+  </div>
+  <div class="cu-body">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header-custom"><i class="bi bi-credit-card"></i> Método de pago</div>
+          <div class="p-3">
+            <div class="pay-methods">
+              <div class="pay-method selected"><i class="bi bi-credit-card-2-front"></i>Tarjeta</div>
+              <div class="pay-method"><i class="bi bi-bank"></i>Transferencia</div>
+              <div class="pay-method"><i class="bi bi-cash-coin"></i>Efectivo</div>
+              <div class="pay-method"><i class="bi bi-qr-code"></i>QR / Billetera</div>
+            </div>
+            <!-- Tarjeta visual -->
+            <div style="background:linear-gradient(135deg,var(--brand) 0%,var(--brand-mid) 100%);border-radius:14px;padding:1.2rem 1.4rem;color:#fff;margin-bottom:1rem;position:relative;min-height:90px;">
+              <div style="font-size:.72rem;opacity:.7;margin-bottom:6px;letter-spacing:.1em">TARJETA DE CRÉDITO / DÉBITO</div>
+              <div style="font-size:1.05rem;letter-spacing:.2em;font-weight:600">•••• •••• •••• ____</div>
+              <div style="position:absolute;right:1.2rem;top:1.1rem;font-size:1.6rem;opacity:.3"><i class="bi bi-credit-card-fill"></i></div>
+            </div>
+            <div class="row g-2">
+              <div class="col-12">
+                <div class="f-label">Número de tarjeta</div>
+                <input class="f-input" placeholder="0000 0000 0000 0000">
+              </div>
+              <div class="col-12">
+                <div class="f-label">Titular de la tarjeta</div>
+                <input class="f-input" placeholder="Nombre como figura en la tarjeta">
+              </div>
+              <div class="col-4">
+                <div class="f-label">Vencimiento</div>
+                <input class="f-input" placeholder="MM/AA">
+              </div>
+              <div class="col-4">
+                <div class="f-label">Código CVV</div>
+                <input class="f-input" placeholder="•••" type="password">
+              </div>
+              <div class="col-4">
+                <div class="f-label">Cuotas</div>
+                <select class="f-input">
+                  <option>1 cuota sin interés</option>
+                  <option>3 cuotas</option>
+                  <option>6 cuotas</option>
+                  <option>12 cuotas</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="section-lbl">Detalle del pedido #00421</div>
+        <div class="summary-box mb-3">
+          <div class="summary-line"><span>Teclado mecánico TKL RGB × 1</span><span>$45.990</span></div>
+          <div class="summary-line"><span>Mouse gamer inalámbrico × 2</span><span>$59.800</span></div>
+          <div class="summary-line"><span>Auriculares USB × 1</span><span>$18.500</span></div>
+          <div class="summary-line mt-1"><span>Envío estándar</span><span>$1.500</span></div>
+          <div class="summary-total"><span>Total a pagar</span><span>$125.790</span></div>
+          <button class="btn-primary-cu btn-full mt-3 accent"><i class="bi bi-lock-fill"></i> Pagar ahora</button>
+        </div>
+        <div class="alert-info-cu">
+          <i class="bi bi-shield-check fs-5 flex-shrink-0"></i>
+          <span>El pago es procesado por un proveedor externo certificado PCI-DSS. Tus datos de tarjeta no son almacenados en nuestros servidores.</span>
+        </div>
+        <div class="card mt-3 p-3" style="font-size:.78rem;color:var(--text-muted);">
+          <i class="bi bi-arrow-left-circle me-1"></i> <a href="?id=1" style="color:var(--brand-mid);text-decoration:none;">Volver al carrito y modificar pedido</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     CU-03: GESTIONAR PRODUCTOS
+══════════════════════════════════════════════════════ -->
+<section class="cu-section" data-cu="3">
+  <div class="cu-hero">
+    <div class="badge-cu">CU-03</div>
+    <h1>Gestionar productos — Inventario</h1>
+    <p>El responsable de inventario administra el catálogo completo: alta, baja, modificación de productos, stock, categorías, variantes e imágenes.</p>
+  </div>
+  <div class="cu-body">
+    <div class="row g-3 mb-3 align-items-center">
+      <div class="col-auto"><input class="f-input" style="width:220px" placeholder="Buscar producto o SKU..."></div>
+      <div class="col-auto">
+        <select class="f-input" style="width:160px">
+          <option>Todas las categorías</option>
+          <option>Teclados</option>
+          <option>Mouse</option>
+          <option>Auriculares</option>
+          <option>Cámaras web</option>
+          <option>Monitores</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <select class="f-input" style="width:130px">
+          <option>Todos los estados</option>
+          <option>Activo</option>
+          <option>Sin stock</option>
+          <option>Inactivo</option>
+        </select>
+      </div>
+      <div class="col"><span style="font-size:.8rem;color:var(--text-muted)">42 productos encontrados</span></div>
+      <div class="col-auto">
+        <button class="btn-primary-cu" onclick="document.getElementById('form-nuevo').classList.toggle('d-none')">
+          <i class="bi bi-plus-circle"></i> Nuevo producto
+        </button>
+      </div>
+    </div>
+
+    <!-- Form nuevo producto -->
+    <div id="form-nuevo" class="card mb-3 d-none">
+      <div class="card-header-custom"><i class="bi bi-plus-square"></i> Nuevo producto</div>
+      <div class="p-3">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <div class="f-label">Nombre del producto *</div>
+            <input class="f-input" placeholder="Ej: Teclado mecánico TKL RGB">
+          </div>
+          <div class="col-md-3">
+            <div class="f-label">Categoría *</div>
+            <select class="f-input"><option>Teclados</option><option>Mouse</option><option>Auriculares</option></select>
+          </div>
+          <div class="col-md-2">
+            <div class="f-label">Precio *</div>
+            <input class="f-input" placeholder="$0.00">
+          </div>
+          <div class="col-md-2">
+            <div class="f-label">Stock inicial *</div>
+            <input class="f-input" placeholder="0">
+          </div>
+          <div class="col-12">
+            <div class="f-label">Descripción</div>
+            <textarea class="f-input" rows="2" placeholder="Descripción detallada del producto..."></textarea>
+          </div>
+          <div class="col-md-6">
+            <div class="f-label">Variantes (color, modelo, etc.)</div>
+            <input class="f-input" placeholder="Negro, Rojo, Switch Red, Switch Blue...">
+          </div>
+          <div class="col-md-6">
+            <div class="upload-zone">
+              <i class="bi bi-cloud-arrow-up"></i>
+              Arrastrá imágenes aquí o hacé clic para subir<br>
+              <small>JPG, PNG, WEBP · Máx. 5 MB por imagen</small>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 justify-content-end mt-3">
+          <button class="btn-outline-cu" onclick="document.getElementById('form-nuevo').classList.add('d-none')">Cancelar</button>
+          <button class="btn-primary-cu"><i class="bi bi-floppy"></i> Guardar producto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de productos -->
+    <div class="card">
+      <div class="card-header-custom"><i class="bi bi-table"></i> Catálogo de productos</div>
+      <div class="p-0">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th style="width:32px"><input type="checkbox"></th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Variantes</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><div class="product-name" style="font-size:.82rem">Teclado mecánico TKL RGB</div><div class="product-sku">SKU: TCL-0042</div></td>
+              <td>Teclados</td>
+              <td>$45.990</td>
+              <td><span style="color:var(--success-fg);font-weight:700">38</span></td>
+              <td><span class="badge-status bs-gray">Negro, Rojo</span></td>
+              <td><span class="badge-status bs-success">Activo</span></td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-image"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem;color:var(--danger-fg)"><i class="bi bi-trash3"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><div class="product-name" style="font-size:.82rem">Mouse gamer inalámbrico 4K</div><div class="product-sku">SKU: MOU-0117</div></td>
+              <td>Mouse</td>
+              <td>$29.900</td>
+              <td><span style="color:var(--warn-fg);font-weight:700">4</span></td>
+              <td><span class="badge-status bs-gray">Blanco, Negro</span></td>
+              <td><span class="badge-status bs-warn">Stock bajo</span></td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-image"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem;color:var(--danger-fg)"><i class="bi bi-trash3"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><div class="product-name" style="font-size:.82rem">Webcam HD 1080p con autofoco</div><div class="product-sku">SKU: CAM-0031</div></td>
+              <td>Cámaras</td>
+              <td>$22.500</td>
+              <td><span style="color:var(--danger-fg);font-weight:700">0</span></td>
+              <td><span class="badge-status bs-gray">Estándar</span></td>
+              <td><span class="badge-status bs-danger">Sin stock</span></td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-image"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem;color:var(--danger-fg)"><i class="bi bi-trash3"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><div class="product-name" style="font-size:.82rem">Monitor LED 27" IPS 144Hz</div><div class="product-sku">SKU: MON-0009</div></td>
+              <td>Monitores</td>
+              <td>$189.990</td>
+              <td><span style="color:var(--success-fg);font-weight:700">12</span></td>
+              <td><span class="badge-status bs-gray">Negro</span></td>
+              <td><span class="badge-status bs-success">Activo</span></td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem"><i class="bi bi-image"></i></button>
+                  <button class="btn-outline-cu" style="padding:3px 8px;font-size:.75rem;color:var(--danger-fg)"><i class="bi bi-trash3"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     CU-04: PROCESAR ENVÍO
+══════════════════════════════════════════════════════ -->
+<section class="cu-section" data-cu="4">
+  <div class="cu-hero">
+    <div class="badge-cu">CU-04</div>
+    <h1>Procesar envío — Logística</h1>
+    <p>El responsable de logística selecciona pedidos confirmados, genera la orden de envío, calcula el costo, asigna transporte y monitorea el despacho.</p>
+  </div>
+  <div class="cu-body">
+    <div class="row g-4">
+      <!-- Lista pedidos pendientes -->
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header-custom"><i class="bi bi-box-seam"></i> Pedidos pendientes de despacho</div>
+          <div class="p-0">
+            <table class="data-tbl">
+              <thead>
+                <tr><th>Pedido</th><th>Cliente</th><th>Destino</th><th>Items</th><th>Estado</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr class="selected-row">
+                  <td><b>#00421</b></td>
+                  <td>García, Lucas</td>
+                  <td>CABA, Buenos Aires</td>
+                  <td>4</td>
+                  <td><span class="badge-status bs-info">Seleccionado</span></td>
+                  <td><button class="btn-primary-cu" style="padding:4px 10px;font-size:.74rem">Procesar</button></td>
+                </tr>
+                <tr>
+                  <td>#00418</td>
+                  <td>Fernández, Ana</td>
+                  <td>Córdoba, Córdoba</td>
+                  <td>2</td>
+                  <td><span class="badge-status bs-warn">Pendiente</span></td>
+                  <td><button class="btn-outline-cu" style="padding:4px 10px;font-size:.74rem">Procesar</button></td>
+                </tr>
+                <tr>
+                  <td>#00415</td>
+                  <td>Rodríguez, Pablo</td>
+                  <td>Rosario, Santa Fe</td>
+                  <td>3</td>
+                  <td><span class="badge-status bs-warn">Pendiente</span></td>
+                  <td><button class="btn-outline-cu" style="padding:4px 10px;font-size:.74rem">Procesar</button></td>
+                </tr>
+                <tr>
+                  <td>#00412</td>
+                  <td>López, Martín</td>
+                  <td>Mendoza, Mendoza</td>
+                  <td>1</td>
+                  <td><span class="badge-status bs-warn">Pendiente</span></td>
+                  <td><button class="btn-outline-cu" style="padding:4px 10px;font-size:.74rem">Procesar</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Monitoreo despachos -->
+        <div class="card mt-3">
+          <div class="card-header-custom"><i class="bi bi-truck"></i> Despachos en curso</div>
+          <div class="p-0">
+            <table class="data-tbl">
+              <thead>
+                <tr><th>Pedido</th><th>Cliente</th><th>N° Tracking</th><th>Transporte</th><th>Estado</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#00408</td>
+                  <td>Martínez, Julia</td>
+                  <td style="font-family:monospace;font-size:.76rem">ARG-TRK-2024-00408</td>
+                  <td>Transporte #T-04</td>
+                  <td><span class="badge-status bs-info">En tránsito</span></td>
+                </tr>
+                <tr>
+                  <td>#00401</td>
+                  <td>Suárez, Diego</td>
+                  <td style="font-family:monospace;font-size:.76rem">ARG-TRK-2024-00401</td>
+                  <td>Transporte #T-02</td>
+                  <td><span class="badge-status bs-success">Entregado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- Panel generar orden -->
+      <div class="col-lg-5">
+        <div class="section-lbl">Orden de envío — Pedido #00421</div>
+        <div class="card mb-3">
+          <div class="card-header-custom"><i class="bi bi-file-earmark-text"></i> Datos del envío</div>
+          <div class="p-3">
+            <div class="row g-2">
+              <div class="col-12">
+                <div class="f-label">Cliente</div>
+                <input class="f-input" value="García, Lucas Ezequiel" readonly>
+              </div>
+              <div class="col-12">
+                <div class="f-label">Dirección de destino</div>
+                <input class="f-input" value="Av. Corrientes 1234 3B, C1043, CABA" readonly>
+              </div>
+              <div class="col-6">
+                <div class="f-label">Modalidad</div>
+                <select class="f-input"><option>Estándar 3-5 días</option><option>Express 24hs</option></select>
+              </div>
+              <div class="col-6">
+                <div class="f-label">Costo calculado</div>
+                <input class="f-input" value="$1.500" readonly style="color:var(--success-fg);font-weight:600">
+              </div>
+              <div class="col-12">
+                <div class="f-label">Asignar transporte</div>
+                <select class="f-input">
+                  <option>T-04 — Camión · Disponible · Cap. 500 kg</option>
+                  <option>T-07 — Moto · Disponible · Cap. 15 kg</option>
+                  <option>T-09 — Camioneta · Disponible · Cap. 200 kg</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-primary-cu btn-full mt-3 accent"><i class="bi bi-send-fill"></i> Generar orden y despachar</button>
+          </div>
+        </div>
+        <!-- Tracking -->
+        <div class="section-lbl">Estado del seguimiento</div>
+        <div class="card p-3">
+          <div class="track-item">
+            <div class="track-spine"><div class="track-dot" style="background:var(--success-fg)"></div><div class="track-line-v"></div></div>
+            <div class="track-content"><div class="track-title">Pedido confirmado</div><div class="track-date">Hoy · 10:32 hs</div></div>
+          </div>
+          <div class="track-item">
+            <div class="track-spine"><div class="track-dot" style="background:var(--success-fg)"></div><div class="track-line-v"></div></div>
+            <div class="track-content"><div class="track-title">En preparación</div><div class="track-date">Hoy · 11:05 hs</div></div>
+          </div>
+          <div class="track-item">
+            <div class="track-spine"><div class="track-dot" style="background:var(--border);border:2px solid var(--border)"></div><div class="track-line-v"></div></div>
+            <div class="track-content"><div class="track-title" style="color:var(--text-muted)">Despachado</div><div class="track-date">Pendiente</div></div>
+          </div>
+          <div class="track-item">
+            <div class="track-spine"><div class="track-dot" style="background:var(--border);border:2px solid var(--border)"></div></div>
+            <div class="track-content"><div class="track-title" style="color:var(--text-muted)">Entregado</div><div class="track-date">Pendiente</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     CU-05: GENERAR FACTURA
+══════════════════════════════════════════════════════ -->
+<section class="cu-section" data-cu="5">
+  <div class="cu-hero">
+    <div class="badge-cu">CU-05</div>
+    <h1>Generar factura — Facturación</h1>
+    <p>El responsable de facturación emite la factura de un pedido confirmado, valida los datos fiscales del cliente, la asocia al pedido y la envía por correo.</p>
+  </div>
+  <div class="cu-body">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <!-- Pedidos pendientes de facturar -->
+        <div class="card mb-3">
+          <div class="card-header-custom"><i class="bi bi-receipt"></i> Pedidos pendientes de facturación</div>
+          <div class="p-0">
+            <table class="data-tbl">
+              <thead>
+                <tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Estado pago</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr class="selected-row">
+                  <td><b>#00421</b></td>
+                  <td>García, Lucas</td>
+                  <td>$125.790</td>
+                  <td><span class="badge-status bs-success">Aprobado</span></td>
+                  <td><button class="btn-primary-cu" style="padding:4px 10px;font-size:.74rem">Facturar</button></td>
+                </tr>
+                <tr>
+                  <td>#00416</td>
+                  <td>Méndez, Sofía</td>
+                  <td>$67.400</td>
+                  <td><span class="badge-status bs-success">Aprobado</span></td>
+                  <td><button class="btn-outline-cu" style="padding:4px 10px;font-size:.74rem">Facturar</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Vista previa factura -->
+        <div class="invoice-preview">
+          <div class="invoice-header-block">
+            <div>
+              <div class="invoice-title">PeriféricoShop S.R.L.</div>
+              <div class="invoice-num" style="margin-top:2px">CUIT: 30-71234567-8 · IVA Responsable Inscripto</div>
+              <div class="invoice-num">Av. Tecnológica 4500, CABA</div>
+            </div>
+            <div style="text-align:right">
+              <div style="background:var(--brand);color:#fff;padding:6px 14px;border-radius:6px;font-size:.85rem;font-weight:700">FACTURA B</div>
+              <div class="invoice-num mt-1">N° 00001-00421</div>
+              <div class="invoice-num">Fecha: 31/05/2025</div>
+            </div>
+          </div>
+          <!-- Datos fiscales cliente -->
+          <div class="row g-2 mb-2">
+            <div class="col-md-4">
+              <div class="f-label">CUIT / CUIL *</div>
+              <input class="f-input" value="20-34567890-1">
+            </div>
+            <div class="col-md-5">
+              <div class="f-label">Razón social *</div>
+              <input class="f-input" value="García Lucas Ezequiel">
+            </div>
+            <div class="col-md-3">
+              <div class="f-label">Condición IVA *</div>
+              <select class="f-input"><option>Consumidor Final</option><option>Resp. Inscripto</option></select>
+            </div>
+          </div>
+          <!-- Detalle -->
+          <table class="invoice-tbl">
+            <thead>
+              <tr><th>Descripción</th><th>Cant.</th><th>P. Unitario</th><th>Subtotal</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Teclado mecánico TKL RGB</td><td>1</td><td>$45.990</td><td>$45.990</td></tr>
+              <tr><td>Mouse gamer inalámbrico 4K</td><td>2</td><td>$29.900</td><td>$59.800</td></tr>
+              <tr><td>Auriculares USB con micrófono</td><td>1</td><td>$18.500</td><td>$18.500</td></tr>
+              <tr><td>Envío estándar</td><td>1</td><td>$1.500</td><td>$1.500</td></tr>
+            </tbody>
+          </table>
+          <div class="invoice-totals mt-2">
+            <div>Subtotal neto: $105.612</div>
+            <div>IVA 21%: $22.178</div>
+            <div class="final mt-1">Total: $125.790</div>
+          </div>
+          <div class="d-flex gap-2 justify-content-end mt-3">
+            <button class="btn-outline-cu"><i class="bi bi-x-circle"></i> Cancelar</button>
+            <button class="btn-primary-cu accent"><i class="bi bi-file-earmark-check"></i> Emitir y enviar factura</button>
+          </div>
+        </div>
+      </div>
+      <!-- Panel lateral -->
+      <div class="col-lg-5">
+        <div class="section-lbl">Facturas emitidas recientes</div>
+        <div class="d-flex flex-column gap-2 mb-3">
+          <div class="card p-3 d-flex flex-row align-items-center gap-3">
+            <i class="bi bi-file-earmark-text fs-4" style="color:var(--brand-mid)"></i>
+            <div class="flex-fill">
+              <div style="font-size:.82rem;font-weight:600">Factura B N° 00001-00418</div>
+              <div style="font-size:.74rem;color:var(--text-muted)">Fernández, Ana · $67.400</div>
+            </div>
+            <span class="badge-status bs-success">Enviada</span>
+          </div>
+          <div class="card p-3 d-flex flex-row align-items-center gap-3">
+            <i class="bi bi-file-earmark-text fs-4" style="color:var(--brand-mid)"></i>
+            <div class="flex-fill">
+              <div style="font-size:.82rem;font-weight:600">Factura B N° 00001-00415</div>
+              <div style="font-size:.74rem;color:var(--text-muted)">Rodríguez, Pablo · $43.200</div>
+            </div>
+            <span class="badge-status bs-success">Enviada</span>
+          </div>
+          <div class="card p-3 d-flex flex-row align-items-center gap-3">
+            <i class="bi bi-file-earmark-exclamation fs-4" style="color:var(--danger-fg)"></i>
+            <div class="flex-fill">
+              <div style="font-size:.82rem;font-weight:600">Factura B N° 00001-00412</div>
+              <div style="font-size:.74rem;color:var(--text-muted)">López, Martín · $89.900</div>
+            </div>
+            <span class="badge-status bs-danger">Con reclamo</span>
+          </div>
+        </div>
+        <div class="section-lbl">Acciones rápidas</div>
+        <div class="d-flex flex-column gap-2">
+          <button class="btn-outline-cu"><i class="bi bi-search"></i> Consultar factura por número</button>
+          <button class="btn-outline-cu"><i class="bi bi-x-octagon"></i> Cancelar factura emitida</button>
+          <button class="btn-outline-cu"><i class="bi bi-chat-left-text"></i> Gestionar reclamo de facturación</button>
+          <button class="btn-outline-cu"><i class="bi bi-download"></i> Descargar factura en PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════ -->
+<footer class="page-footer">
+  Sistema de Gestión y Operación — Tienda Online de Periféricos de Computadora · Grupo 7 · Metodología de Sistemas II
+</footer>
+
+<script>
+  const CU_NAMES = {
+    1: 'Realizar pedido',
+    2: 'Pagar pedido',
+    3: 'Gestionar productos',
+    4: 'Procesar envío',
+    5: 'Generar factura'
+  };
+
+  function getActiveId() {
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id'));
+    return (id >= 1 && id <= 5) ? id : 1;
+  }
+
+  function render() {
+    const id = getActiveId();
+
+    // Show/hide sections
+    document.querySelectorAll('.cu-section').forEach(s => {
+      s.classList.toggle('active', parseInt(s.dataset.cu) === id);
+    });
+
+    // Nav pills active state
+    document.querySelectorAll('.cu-nav-pills a').forEach(a => {
+      a.classList.toggle('active', parseInt(a.dataset.id) === id);
+    });
+
+    // Header name
+    document.getElementById('header-cu-name').textContent = CU_NAMES[id] || '';
+
+    // Update page title
+    document.title = `CU-0${id}: ${CU_NAMES[id]} — Tienda Online de Periféricos`;
+  }
+
+  // Pay method toggle (CU-02)
+  document.querySelectorAll('.pay-method').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.pay-methods').querySelectorAll('.pay-method').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
